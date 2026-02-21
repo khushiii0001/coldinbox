@@ -41,7 +41,7 @@ function timeAgo(iso) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-const N8N_WEBHOOK = "https://cold-inbox.app.n8n.cloud/webhook/ae347485-6310-4208-8f8f-d30a9e4efc0f";
+const N8N_WEBHOOK = `${process.env.REACT_APP_BACKEND_URL}/api/webhook/proxy`;
 
 // ─── Main Component ────────────────────────────────────────────────────────
 export default function DashboardHome() {
