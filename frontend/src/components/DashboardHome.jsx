@@ -2,10 +2,9 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Send, Search, Zap, CheckCircle2, Mail, Globe,
+  Send, Search, Zap, CheckCircle2, Mail,
   TrendingUp, MessageSquare, RefreshCw, Clock, Reply,
 } from "lucide-react";
-import { toast } from "sonner";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
