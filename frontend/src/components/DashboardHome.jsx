@@ -42,57 +42,7 @@ function timeAgo(iso) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-// ─── Loading Steps Animation ───────────────────────────────────────────────
-const steps = [
-  { text: "Scanning website…", icon: Globe },
-  { text: "Analyzing content…", icon: Search },
-  { text: "Generating personalized email…", icon: Zap },
-  { text: "Sending outreach…", icon: Send },
-];
-
-const LoadingSteps = ({ currentStep }) => (
-  <div className="py-8 space-y-4" data-testid="loading-animation">
-    {steps.map((step, i) => {
-      const done = i < currentStep;
-      const active = i === currentStep;
-      return (
-        <motion.div
-          key={step.text}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: i <= currentStep ? 1 : 0.3, x: 0 }}
-          transition={{ delay: i * 0.15, duration: 0.5 }}
-          className="flex items-center gap-4"
-        >
-          <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${
-              done ? "bg-green-100" : active ? "bg-blue-100" : "bg-slate-100"
-            }`}
-          >
-            {done ? (
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
-            ) : (
-              <step.icon className={`w-5 h-5 ${active ? "text-blue-600" : "text-slate-400"}`} />
-            )}
-          </div>
-          <span
-            className={`text-sm font-medium ${
-              done ? "text-green-700 line-through decoration-green-400" : active ? "text-slate-900" : "text-slate-400"
-            }`}
-          >
-            {step.text}
-          </span>
-          {active && (
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-              className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full ml-auto"
-            />
-          )}
-        </motion.div>
-      );
-    })}
-  </div>
-);
+const N8N_WEBHOOK = "https://cold-inbox.app.n8n.cloud/webhook/ae347485-6310-4208-8f8f-d30a9e4efc0f";
 
 // ─── Main Component ────────────────────────────────────────────────────────
 export default function DashboardHome() {
