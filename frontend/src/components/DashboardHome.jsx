@@ -124,8 +124,6 @@ export default function DashboardHome() {
 
   const resetForm = () => {
     setFormState("idle");
-    setCurrentStep(0);
-    setResult(null);
     setForm({
       service: "",
       target_url: "",
