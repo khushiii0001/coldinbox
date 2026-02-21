@@ -299,77 +299,83 @@ export default function DashboardHome() {
               </motion.form>
             )}
 
-            {formState === "loading" && (
-              <motion.div
-                key="loading"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="py-4"
-              >
-                <div className="text-center mb-6">
-                  <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                    <Zap className="w-7 h-7 text-blue-600" />
-                  </div>
-                  <p className="font-outfit font-semibold text-slate-900">Audit is being generated</p>
-                  <p className="text-slate-500 text-sm">Email will be sent shortly.</p>
-                </div>
-                <LoadingSteps currentStep={currentStep} />
-              </motion.div>
-            )}
-
-            {formState === "success" && result && (
+            {formState === "success" && (
               <motion.div
                 key="success"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="py-4 space-y-5"
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.45, ease: [0.21, 1.11, 0.81, 0.99] }}
+                className="py-8 flex flex-col items-center text-center"
                 data-testid="success-result"
               >
-                <div className="text-center">
-                  <div className="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                    <CheckCircle2 className="w-7 h-7 text-green-600" />
-                  </div>
-                  <h3 className="font-outfit font-semibold text-lg text-slate-900">Email Sent Successfully!</h3>
-                  <p className="text-slate-500 text-sm">Here's what was generated and sent.</p>
-                </div>
+                {/* Animated checkmark ring */}
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.1, duration: 0.5, ease: [0.21, 1.11, 0.81, 0.99] }}
+                  className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mb-6 relative"
+                >
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.25, duration: 0.4, ease: [0.21, 1.11, 0.81, 0.99] }}
+                    className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center"
+                  >
+                    <CheckCircle2 className="w-8 h-8 text-green-600" />
+                  </motion.div>
+                </motion.div>
 
-                <div className="bg-blue-50 rounded-2xl p-5 border border-blue-100">
-                  <p className="text-xs font-semibold text-blue-700 uppercase tracking-wider mb-2">Website Audit</p>
-                  <p className="text-slate-700 text-sm leading-relaxed" data-testid="audit-result">{result.audit_summary}</p>
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.35, duration: 0.4 }}
+                >
+                  <h3 className="font-outfit font-semibold text-xl text-slate-900 mb-2">
+                    Audit is being generated.
+                  </h3>
+                  <p className="text-slate-500 text-sm mb-8">
+                    Email will be sent shortly.
+                  </p>
+                </motion.div>
 
-                <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200">
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Subject</p>
-                  <p className="text-slate-800 font-medium text-sm mb-3" data-testid="email-subject-result">{result.email_subject}</p>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Email Preview</p>
-                  <p className="text-slate-700 text-sm leading-relaxed" data-testid="email-body-result">{result.email_preview}</p>
-                </div>
-
-                <button
+                <motion.button
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5, duration: 0.4 }}
                   onClick={resetForm}
-                  className="w-full bg-black text-white font-medium py-3.5 rounded-2xl hover:bg-slate-800 transition-colors"
+                  className="bg-black text-white font-medium px-8 py-3.5 rounded-full hover:bg-slate-800 transition-all duration-300 hover:scale-105 active:scale-95"
                   data-testid="create-another-btn"
                 >
                   Create Another Outreach
-                </button>
+                </motion.button>
               </motion.div>
             )}
 
             {formState === "error" && (
               <motion.div
                 key="error"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-center py-8"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="py-8 flex flex-col items-center text-center"
                 data-testid="error-state"
               >
-                <p className="text-red-600 font-medium mb-3">Something went wrong.</p>
+                <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-5">
+                  <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                    <Send className="w-5 h-5 text-red-500" />
+                  </div>
+                </div>
+                <h3 className="font-outfit font-semibold text-lg text-slate-900 mb-2">
+                  Something went wrong.
+                </h3>
+                <p className="text-slate-500 text-sm mb-6">Please try again.</p>
                 <button
                   onClick={resetForm}
-                  className="text-blue-600 text-sm underline"
+                  className="bg-black text-white font-medium px-8 py-3.5 rounded-full hover:bg-slate-800 transition-all duration-300 hover:scale-105 active:scale-95"
+                  data-testid="retry-btn"
                 >
-                  Try again
+                  Try Again
                 </button>
               </motion.div>
             )}
