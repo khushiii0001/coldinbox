@@ -175,7 +175,7 @@ export default function DashboardHome() {
           <p className="text-slate-500 text-sm mb-6">Fill in the details below and let AI do the rest.</p>
 
           <AnimatePresence mode="wait">
-            {formState === "idle" && (
+            {(formState === "idle" || formState === "loading") && (
               <motion.form
                 key="form"
                 initial={{ opacity: 0 }}
