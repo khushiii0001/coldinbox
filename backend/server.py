@@ -236,6 +236,24 @@ Return ONLY a valid JSON object with these exact keys:
     return campaign
 
 
+@api_router.post("/webhook/proxy")
+async def proxy_webhook(payload: dict):
+    """Proxy the n8n webhook call from backend to avoid CORS."""
+    import httpx
+    N8N_URL = "https://cold-inbox.app.n8n.cloud/webhook/ae347485-6310-4208-8f8f-d30a9e4efc0f"
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(
+                N8N_URL,
+                json=payload,
+                headers={"Content-Type": "application/json"},
+            )
+        return {"status": resp.status_code, "ok": resp.status_code < 400}
+    except Exception as e:
+        logger.error(f"Webhook proxy error: {e}")
+        raise HTTPException(status_code=502, detail=str(e))
+
+
 @api_router.delete("/campaigns/{campaign_id}")
 async def delete_campaign(campaign_id: str):
     result = await db.campaigns.delete_one({"id": campaign_id})
