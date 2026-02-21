@@ -61,8 +61,6 @@ export default function DashboardHome() {
     follow_up_days: 3,
   });
   const [formState, setFormState] = useState("idle"); // idle | loading | success | error
-  const [currentStep, setCurrentStep] = useState(0);
-  const [result, setResult] = useState(null);
 
   useEffect(() => {
     fetchStats();
