@@ -90,36 +90,35 @@ export default function DashboardHome() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormState("loading");
-    setCurrentStep(0);
-
-    // Animate loading steps
-    const stepInterval = setInterval(() => {
-      setCurrentStep((prev) => {
-        if (prev >= steps.length - 1) {
-          clearInterval(stepInterval);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 800);
 
     try {
-      const { data } = await axios.post(`${API}/campaigns`, {
+      const res = await fetch(N8N_WEBHOOK, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service: form.service,
+          website: form.target_url,
+          clientName: form.client_name,
+          clientEmail: form.client_email,
+        }),
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      setFormState("success");
+
+      // Background save to local backend for dashboard data
+      axios.post(`${API}/campaigns`, {
         ...form,
         follow_up_days: parseInt(form.follow_up_days),
-      });
-      clearInterval(stepInterval);
-      setCurrentStep(steps.length);
-      await new Promise((r) => setTimeout(r, 400));
-      setResult(data);
-      setFormState("success");
-      toast.success("Audit generated & email sent!");
-      fetchStats();
-      fetchActivity();
+      }).then(() => {
+        fetchStats();
+        fetchActivity();
+      }).catch(() => {});
+
     } catch (e) {
-      clearInterval(stepInterval);
+      console.error("Webhook error:", e);
       setFormState("error");
-      toast.error("Something went wrong. Please try again.");
     }
   };
 
