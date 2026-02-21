@@ -276,11 +276,25 @@ export default function DashboardHome() {
 
                 <button
                   type="submit"
-                  className="w-full bg-black text-white font-medium py-4 rounded-2xl hover:bg-slate-800 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 mt-2"
+                  disabled={formState === "loading"}
+                  className="w-full bg-black text-white font-medium py-4 rounded-2xl hover:bg-slate-800 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 mt-2 disabled:opacity-70 disabled:cursor-not-allowed disabled:scale-100"
                   data-testid="submit-outreach-btn"
                 >
-                  <Zap className="w-4 h-4" />
-                  Generate Audit &amp; Send Email
+                  {formState === "loading" ? (
+                    <>
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
+                      />
+                      Processing…
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="w-4 h-4" />
+                      Generate Audit &amp; Send Email
+                    </>
+                  )}
                 </button>
               </motion.form>
             )}
