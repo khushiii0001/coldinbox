@@ -1,0 +1,164 @@
+{
+  "project_name": "ColdInbox AI",
+  "design_philosophy": {
+    "theme": "Apple-Inspired Minimalist SaaS",
+    "core_principles": [
+      "Radical White Space: Use 2x more padding than you think is necessary.",
+      "Typography as UI: Big, bold headings; clean, readable body.",
+      "Micro-Interactions: Everything must feel alive but not distracting.",
+      "Bento Grids: Organize complex features into clean, rounded compartments.",
+      "Glassmorphism: Subtle, high-quality blur for floating elements (nav, toasts)."
+    ],
+    "mood": "Premium, Surgical, Automated, Calm."
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Outfit, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "import_url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-semibold tracking-tight",
+      "h2": "text-4xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-medium tracking-tight",
+      "body": "text-base md:text-lg text-slate-600 leading-relaxed"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "main": "#000000",
+        "foreground": "#FFFFFF"
+      },
+      "secondary": {
+        "main": "#F5F5F7",
+        "foreground": "#1D1D1F"
+      },
+      "accent": {
+        "main": "#3B82F6",
+        "light": "#60A5FA",
+        "dark": "#2563EB",
+        "subtle": "#EFF6FF"
+      },
+      "neutral": {
+        "50": "#FAFAFA",
+        "100": "#F5F5F5",
+        "200": "#E5E5E5",
+        "800": "#262626",
+        "900": "#171717"
+      },
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444"
+    },
+    "usage": {
+      "background": "bg-white",
+      "surface": "bg-slate-50/50",
+      "text_primary": "text-slate-900",
+      "text_secondary": "text-slate-500",
+      "border": "border-slate-200"
+    }
+  },
+  "layout": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "section_spacing": "py-24 md:py-32",
+    "grid_gap": "gap-6 md:gap-8",
+    "radius": {
+      "sm": "rounded-lg",
+      "md": "rounded-xl",
+      "lg": "rounded-2xl",
+      "xl": "rounded-3xl"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-black text-white hover:bg-slate-800 px-8 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-black/5",
+      "secondary": "bg-slate-100 text-slate-900 hover:bg-slate-200 px-8 py-3 rounded-full font-medium transition-all duration-300",
+      "outline": "border border-slate-200 text-slate-900 hover:bg-slate-50 px-8 py-3 rounded-full font-medium transition-all duration-300"
+    },
+    "cards": {
+      "base": "bg-white border border-slate-100 rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-500",
+      "glass": "bg-white/70 backdrop-blur-xl border border-white/20 shadow-sm",
+      "dark": "bg-[#161617] border border-white/10 text-white"
+    },
+    "inputs": {
+      "default": "bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
+    }
+  },
+  "assets": {
+    "libraries": {
+      "icons": "lucide-react",
+      "charts": "recharts",
+      "motion": "framer-motion",
+      "scroll": "lenis"
+    },
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://images.unsplash.com/photo-1635237773272-dcd7a1e16859?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Abstract blue glass wave for subtle background accents"
+      },
+      {
+        "category": "feature_abstract",
+        "url": "https://images.unsplash.com/photo-1769120063269-10c3db4c5640?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Abstract swirls for feature cards"
+      },
+      {
+        "category": "workspace",
+        "url": "https://images.unsplash.com/photo-1765371513492-264506c3ad09?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Minimalist clean office for 'How it Works' or 'About' context"
+      },
+      {
+        "category": "logo_placeholder_1",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/2560px-Google_2015_logo.svg.png",
+        "description": "Tech logo example"
+      },
+      {
+        "category": "logo_placeholder_2",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/2560px-IBM_logo.svg.png",
+        "description": "Tech logo example"
+      }
+    ]
+  },
+  "sections": {
+    "hero": {
+      "style": "Clean white background, huge centered text, floating dashboard mockup below using CSS 3D transform.",
+      "interaction": "Fade up text, mockup floats gently on hover."
+    },
+    "how_it_works": {
+      "style": "Vertical timeline or horizontal steps with large numerals and scrolling reveal.",
+      "animation": "Steps light up as you scroll to them."
+    },
+    "features": {
+      "style": "Bento Grid Layout. Mix of 1x1, 2x1, and 2x2 cards. Some cards have images, some just icons.",
+      "content": "Cards should feel 'clickable' even if they aren't. Hover lifts them."
+    },
+    "advanced_features": {
+      "style": "DARK MODE SECTION. Deep black background (#000000 or #161617). Text glows slightly. Blue accents pop.",
+      "contrast": "Ensure text is pure white or light grey. Do not use dark grey on black."
+    },
+    "dashboard": {
+      "style": "Sidebar navigation (glassmorphism). Main content area white/light grey. Cards are clean white rectangles with very subtle borders.",
+      "charts": "Minimalist Recharts. Remove grid lines. Use curves (monotone). Tooltips should be custom HTML."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Install 'framer-motion', 'recharts', 'lucide-react', 'clsx', 'tailwind-merge' immediately.",
+    "Create a 'Layout' component that handles the Navbar and Footer globally.",
+    "Use the 'Outfit' font for all headings. Ensure it is imported in index.css.",
+    "For the 'Floating Dashboard Mockup' in Hero: Build a div with 'perspective-1000' and rotate it slightly X and Y to look 3D. Add a strong shadow.",
+    "Don't clutter the dashboard. Show only essential data. Use whitespace as a separator, not lines.",
+    "Use 'sonner' for notifications.",
+    "Ensure all buttons have active/hover states defined in the design system above."
+  ],
+  "universal_guidelines": [
+    "Avoid 'AI Slop' (generic gradients, centered everything).",
+    "No purple/teal gradients. Stick to the Blue/Black/White palette.",
+    "Use layered shadows for depth.",
+    "Respect 'prefers-reduced-motion'.",
+    "All interactive elements must have 'data-testid'.",
+    "Do not use native alert() or confirm(). Use UI components.",
+    "Keep components small and modular."
+  ]
+}
