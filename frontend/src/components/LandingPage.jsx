@@ -455,20 +455,23 @@ const AdvancedFeaturesSection = () => (
       </FadeIn>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        {advancedFeatures.map((f, i) => (
-          <FadeIn key={f.title} delay={i * 0.05}>
-            <div
-              className="bg-white/5 border border-white/8 rounded-2xl p-6 hover:bg-white/8 hover:border-white/15 transition-all duration-400 group h-full"
-              data-testid={`advanced-feature-${i}`}
-            >
-              <div className="w-10 h-10 bg-white/8 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-600/20 transition-colors">
-                <f.icon className="w-4.5 h-4.5 text-slate-300 group-hover:text-blue-400 transition-colors" style={{ width: 18, height: 18 }} />
+        {advancedFeatures.map((f, i) => {
+          const AdvIcon = f.icon;
+          return (
+            <FadeIn key={f.title} delay={i * 0.05}>
+              <div
+                className="bg-white/5 border border-white/8 rounded-2xl p-6 hover:bg-white/8 hover:border-white/15 transition-all duration-400 group h-full"
+                data-testid={`advanced-feature-${i}`}
+              >
+                <div className="w-10 h-10 bg-white/8 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-600/20 transition-colors">
+                  <AdvIcon className="w-4.5 h-4.5 text-slate-300 group-hover:text-blue-400 transition-colors" style={{ width: 18, height: 18 }} />
+                </div>
+                <h3 className="font-outfit text-sm font-semibold text-white mb-1.5">{f.title}</h3>
+                <p className="text-slate-500 text-xs leading-relaxed">{f.desc}</p>
               </div>
-              <h3 className="font-outfit text-sm font-semibold text-white mb-1.5">{f.title}</h3>
-              <p className="text-slate-500 text-xs leading-relaxed">{f.desc}</p>
-            </div>
-          </FadeIn>
-        ))}
+            </FadeIn>
+          );
+        })}
       </div>
     </div>
   </section>
