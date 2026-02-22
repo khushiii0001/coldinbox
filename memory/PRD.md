@@ -53,7 +53,12 @@
 - **Settings Page** (`SettingsPage.jsx`): Profile, Email, AI Preferences, Notifications tabs
 - **Backend** (`server.py`): CRUD endpoints, AI generation, demo data seeding, analytics
 
-### 2025-02 — n8n Webhook Integration
+### 2025-02 — Bug Fixes (All Errors Resolved)
+- **Root cause**: Emergent visual-edits babel plugin crashed on recharts imports → replaced recharts with custom SVG line chart + CSS conic-gradient donut chart
+- **Fixed**: `<obj.prop />` JSX patterns across LandingPage, DashboardLayout, SettingsPage (extracted to capitalized variables)
+- **Fixed**: Removed unused imports (`useScroll`, `useTransform`, `Palette`, `Legend`, `useNavigate`)
+- All 5 pages now compile and render without any errors
+- Custom charts look better and are fully interactive (hover tooltips on line chart)
 - **Form submission** sends `POST` to n8n via backend proxy (CORS-safe)
 - **Webhook payload:** `{ service, website, clientName, clientEmail }`
 - **Loading state:** Button shows spinner + "Processing…" text
