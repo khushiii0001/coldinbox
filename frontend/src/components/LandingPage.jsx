@@ -399,20 +399,23 @@ const FeaturesSection = () => (
       </FadeIn>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {features.map((f, i) => (
-          <FadeIn key={f.title} delay={i * 0.05} className={f.span || ""}>
-            <div
-              className="bg-white border border-slate-100 rounded-3xl p-7 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-400 h-full group"
-              data-testid={`feature-card-${i}`}
-            >
-              <div className="w-11 h-11 bg-slate-50 group-hover:bg-blue-50 rounded-2xl flex items-center justify-center mb-5 transition-colors duration-300">
-                <f.icon className="w-5 h-5 text-slate-600 group-hover:text-blue-600 transition-colors duration-300" />
+        {features.map((f, i) => {
+          const FeatureIcon = f.icon;
+          return (
+            <FadeIn key={f.title} delay={i * 0.05} className={f.span || ""}>
+              <div
+                className="bg-white border border-slate-100 rounded-3xl p-7 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-400 h-full group"
+                data-testid={`feature-card-${i}`}
+              >
+                <div className="w-11 h-11 bg-slate-50 group-hover:bg-blue-50 rounded-2xl flex items-center justify-center mb-5 transition-colors duration-300">
+                  <FeatureIcon className="w-5 h-5 text-slate-600 group-hover:text-blue-600 transition-colors duration-300" />
+                </div>
+                <h3 className="font-outfit text-lg font-semibold text-slate-900 mb-2">{f.title}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">{f.desc}</p>
               </div>
-              <h3 className="font-outfit text-lg font-semibold text-slate-900 mb-2">{f.title}</h3>
-              <p className="text-slate-500 text-sm leading-relaxed">{f.desc}</p>
-            </div>
-          </FadeIn>
-        ))}
+            </FadeIn>
+          );
+        })}
       </div>
     </div>
   </section>
