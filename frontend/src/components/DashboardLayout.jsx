@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Mail, BarChart2, Settings, ChevronRight,
   Bell, Menu, X, User, Zap, LogOut,
