@@ -53,6 +53,7 @@ export default function DashboardLayout() {
         <nav className="flex-1 px-4 py-6 space-y-1">
           {navItems.map((item) => {
             const active = isActive(item.path);
+            const NavIcon = item.icon;
             return (
               <Link
                 key={item.path}
@@ -65,7 +66,7 @@ export default function DashboardLayout() {
                 }`}
                 data-testid={`nav-${item.label.toLowerCase()}`}
               >
-                <item.icon className={`w-4.5 h-4.5 ${active ? "text-white" : "text-slate-400 group-hover:text-slate-600"}`} style={{ width: 18, height: 18 }} />
+                <NavIcon className={`w-4.5 h-4.5 ${active ? "text-white" : "text-slate-400 group-hover:text-slate-600"}`} style={{ width: 18, height: 18 }} />
                 {item.label}
                 {active && <ChevronRight className="w-3.5 h-3.5 ml-auto text-slate-400" />}
               </Link>

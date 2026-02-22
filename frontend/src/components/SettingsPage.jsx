@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { User, Mail, Bell, Shield, Bot, Palette, Check } from "lucide-react";
+import { User, Mail, Bell, Shield, Bot, Check } from "lucide-react";
 import { toast } from "sonner";
 
 const sections = [
