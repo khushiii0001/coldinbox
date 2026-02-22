@@ -109,56 +109,38 @@ function LineChartCustom({ data }) {
   );
 }
 
-// ─── Simple SVG Donut Chart ───────────────────────────────────────────────────
+// ─── CSS Donut Chart ─────────────────────────────────────────────────────────
 function DonutChart({ data }) {
   if (!data.length) return null;
-  const r = 60;
-  const cx = 90;
-  const cy = 90;
-  const circumference = 2 * Math.PI * r;
-  let offset = 0;
-
-  const segments = data.map((d, i) => {
-    const pct = d.value / 100;
-    const dash = pct * circumference;
-    const gap = circumference - dash;
-    const rotation = (offset / 100) * 360 - 90;
-    offset += d.value;
-    return { ...d, dash, gap, rotation, color: COLORS[i] };
+  let cumulative = 0;
+  const gradientParts = data.map((d, i) => {
+    const start = cumulative;
+    cumulative += d.value;
+    return `${COLORS[i]} ${start}% ${cumulative}%`;
   });
 
   return (
-    <div className="flex items-center gap-6">
-      <svg viewBox="0 0 180 180" className="w-36 h-36 shrink-0">
-        {segments.map((seg) => (
-          <circle
-            key={seg.name}
-            cx={cx}
-            cy={cy}
-            r={r}
-            fill="none"
-            stroke={seg.color}
-            strokeWidth="20"
-            strokeDasharray={`${seg.dash} ${seg.gap}`}
-            strokeDashoffset={0}
-            transform={`rotate(${seg.rotation} ${cx} ${cy})`}
-            style={{ transition: "stroke-dasharray 0.6s ease" }}
-          />
-        ))}
-        <circle cx={cx} cy={cy} r={44} fill="white" />
-        <text x={cx} y={cy - 6} textAnchor="middle" fontSize="18" fontWeight="600" fill="#0f172a">
-          {data[0] ? data[0].value : 0}%
-        </text>
-        <text x={cx} y={cy + 14} textAnchor="middle" fontSize="10" fill="#94a3b8">
-          Replied
-        </text>
-      </svg>
+    <div className="flex items-center gap-6" data-testid="donut-chart">
+      <div className="relative w-32 h-32 shrink-0">
+        <div
+          className="w-full h-full rounded-full"
+          style={{ background: `conic-gradient(${gradientParts.join(", ")})` }}
+        />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-16 h-16 bg-white rounded-full flex flex-col items-center justify-center">
+            <span className="font-outfit font-semibold text-lg text-slate-900 leading-none">
+              {data[0] ? data[0].value : 0}%
+            </span>
+            <span className="text-[10px] text-slate-400 mt-0.5">Replied</span>
+          </div>
+        </div>
+      </div>
 
-      <div className="flex flex-col gap-3 flex-1">
+      <div className="flex flex-col gap-2.5 flex-1">
         {data.map((d, i) => (
           <div key={d.name} className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full" style={{ background: COLORS[i] }} />
+              <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: COLORS[i] }} />
               <span className="text-sm text-slate-600">{d.name}</span>
             </div>
             <span className="text-sm font-semibold text-slate-900">{d.value}%</span>
