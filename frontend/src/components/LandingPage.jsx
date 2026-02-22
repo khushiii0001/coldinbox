@@ -341,25 +341,28 @@ const HowItWorksSection = () => {
         </FadeIn>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {steps.map((step, i) => (
-            <FadeIn key={step.num} delay={i * 0.15}>
-              <div className="relative bg-white rounded-3xl p-8 border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.08)] transition-all duration-500 group" data-testid={`step-card-${i + 1}`}>
-                <div className="text-7xl font-outfit font-semibold text-slate-100 mb-4 group-hover:text-blue-50 transition-colors">
-                  {step.num}
-                </div>
-                <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center mb-5">
-                  <step.icon className="w-6 h-6 text-blue-600" />
-                </div>
-                <h3 className="font-outfit text-xl font-semibold text-slate-900 mb-3">{step.title}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{step.desc}</p>
-                {i < steps.length - 1 && (
-                  <div className="hidden md:block absolute top-1/2 -right-4 z-10">
-                    <ChevronRight className="w-6 h-6 text-slate-200" />
+          {steps.map((step, i) => {
+            const StepIcon = step.icon;
+            return (
+              <FadeIn key={step.num} delay={i * 0.15}>
+                <div className="relative bg-white rounded-3xl p-8 border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.08)] transition-all duration-500 group" data-testid={`step-card-${i + 1}`}>
+                  <div className="text-7xl font-outfit font-semibold text-slate-100 mb-4 group-hover:text-blue-50 transition-colors">
+                    {step.num}
                   </div>
-                )}
-              </div>
-            </FadeIn>
-          ))}
+                  <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center mb-5">
+                    <StepIcon className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <h3 className="font-outfit text-xl font-semibold text-slate-900 mb-3">{step.title}</h3>
+                  <p className="text-slate-500 text-sm leading-relaxed">{step.desc}</p>
+                  {i < steps.length - 1 && (
+                    <div className="hidden md:block absolute top-1/2 -right-4 z-10">
+                      <ChevronRight className="w-6 h-6 text-slate-200" />
+                    </div>
+                  )}
+                </div>
+              </FadeIn>
+            );
+          })}
         </div>
       </div>
     </section>
