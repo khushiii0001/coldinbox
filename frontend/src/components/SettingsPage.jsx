@@ -30,21 +30,24 @@ export default function SettingsPage() {
         {/* Sidebar tabs */}
         <div className="lg:w-56 shrink-0">
           <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] p-2 space-y-0.5">
-            {sections.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => setActive(s.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                  active === s.id
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-                data-testid={`settings-tab-${s.id}`}
-              >
-                <s.icon className="w-4 h-4" />
-                {s.label}
-              </button>
-            ))}
+            {sections.map((s) => {
+              const SectionIcon = s.icon;
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => setActive(s.id)}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                    active === s.id
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
+                  data-testid={`settings-tab-${s.id}`}
+                >
+                  <SectionIcon className="w-4 h-4" />
+                  {s.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
