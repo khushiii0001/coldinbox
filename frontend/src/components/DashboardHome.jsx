@@ -3,11 +3,19 @@ import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send, Search, Zap, CheckCircle2, Mail,
-  TrendingUp, MessageSquare, RefreshCw, Clock, Reply,
+  TrendingUp, MessageSquare, RefreshCw, Clock, Reply, BarChart2,
 } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const N8N_WEBHOOK = `${process.env.REACT_APP_BACKEND_URL}/api/webhook/proxy`;
+const PROFILE_KEY = "ci_profile";
 
+const DEMO_SNAPSHOT = {
+  totalEmails14d: 648,
+  totalReplies14d: 110,
+  avgReplyRate14d: "17.0%",
+  campaignsTracked: 3,
+};
 // ─── Stat Card ─────────────────────────────────────────────────────────────
 const StatCard = ({ label, value, icon: Icon, color, bg, testId }) => (
   <div
@@ -41,17 +49,15 @@ function timeAgo(iso) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-const N8N_WEBHOOK = `${process.env.REACT_APP_BACKEND_URL}/api/webhook/proxy`;
-
 // ─── Main Component ────────────────────────────────────────────────────────
 export default function DashboardHome() {
   const [stats, setStats] = useState(null);
   const [activity, setActivity] = useState([]);
   const [loadingStats, setLoadingStats] = useState(true);
+  const [profile, setProfile] = useState(null);
 
   // Form state
   const [form, setForm] = useState({
-    service: "",
     target_url: "",
     client_name: "",
     client_email: "",
@@ -62,6 +68,14 @@ export default function DashboardHome() {
   const [formState, setFormState] = useState("idle"); // idle | loading | success | error
 
   useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(PROFILE_KEY);
+      if (raw) {
+        setProfile(JSON.parse(raw));
+      }
+    } catch {
+      setProfile(null);
+    }
     fetchStats();
     fetchActivity();
   }, []);
@@ -91,15 +105,23 @@ export default function DashboardHome() {
     setFormState("loading");
 
     try {
+      const profileData = profile || {};
+      const payload = {
+        service: profileData.service || "",
+        userEmail: profileData.userEmail || "",
+        userName: profileData.userName || "",
+        userCompanyName: profileData.userCompanyName || "",
+        clientName: form.client_name,
+        clientEmail: form.client_email,
+        website: form.target_url,
+        tone: form.tone,
+        followUp: Number(form.follow_up_days),
+      };
+
       await fetch(N8N_WEBHOOK, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          service: form.service,
-          website: form.target_url,
-          clientName: form.client_name,
-          clientEmail: form.client_email,
-        }),
+        body: JSON.stringify(payload),
       });
 
       // Show success regardless of n8n's response code —
@@ -109,6 +131,7 @@ export default function DashboardHome() {
       // Background save to local backend for dashboard data
       axios.post(`${API}/campaigns`, {
         ...form,
+        service: payload.service,
         follow_up_days: parseInt(form.follow_up_days),
       }).then(() => {
         fetchStats();
@@ -124,7 +147,6 @@ export default function DashboardHome() {
   const resetForm = () => {
     setFormState("idle");
     setForm({
-      service: "",
       target_url: "",
       client_name: "",
       client_email: "",
@@ -152,6 +174,16 @@ export default function DashboardHome() {
           <h1 className="font-outfit text-3xl font-semibold text-slate-900">Dashboard</h1>
           <p className="text-slate-500 text-sm mt-1">Welcome back. Here's what's happening.</p>
         </div>
+      </div>
+
+      {/* Demo Snapshot (matches Analytics demo cards) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" data-testid="snapshot-grid">
+        {[
+          { label: "Total Emails (14d)", value: DEMO_SNAPSHOT.totalEmails14d, icon: Mail, color: "#3b82f6", bg: "#eff6ff", testId: "snapshot-total-emails-14d" },
+          { label: "Total Replies (14d)", value: DEMO_SNAPSHOT.totalReplies14d, icon: MessageSquare, color: "#10b981", bg: "#ecfdf5", testId: "snapshot-total-replies-14d" },
+          { label: "Avg Reply Rate", value: DEMO_SNAPSHOT.avgReplyRate14d, icon: TrendingUp, color: "#f59e0b", bg: "#fffbeb", testId: "snapshot-avg-reply-rate" },
+          { label: "Campaigns Tracked", value: DEMO_SNAPSHOT.campaignsTracked, icon: BarChart2, color: "#8b5cf6", bg: "#f5f3ff", testId: "snapshot-campaigns-tracked" },
+        ].map((s) => <StatCard key={s.label} {...s} />)}
       </div>
 
       {/* Stats */}
@@ -185,18 +217,6 @@ export default function DashboardHome() {
                 data-testid="outreach-form"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Your Service</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. SEO Agency, SaaS Tool"
-                      value={form.service}
-                      onChange={(e) => setForm({ ...form, service: e.target.value })}
-                      required
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
-                      data-testid="input-service"
-                    />
-                  </div>
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1.5">Target Website URL</label>
                     <input

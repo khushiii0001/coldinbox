@@ -80,7 +80,7 @@ export default function DashboardLayout() {
               <Zap className="w-4 h-4 text-blue-600" />
               <span className="font-outfit font-semibold text-slate-900 text-sm">Upgrade to Pro</span>
             </div>
-            <p className="text-slate-500 text-xs mb-3 leading-relaxed">Unlock unlimited emails and white-label features.</p>
+            <p className="text-slate-500 text-xs mb-3 leading-relaxed">Unlock unlimited emails and advanced features.</p>
             <button className="w-full bg-blue-600 text-white text-xs font-medium py-2 rounded-xl hover:bg-blue-700 transition-colors" data-testid="upgrade-btn">
               Upgrade Now
             </button>

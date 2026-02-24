@@ -5,6 +5,53 @@ import { TrendingUp, Mail, MessageSquare, BarChart2 } from "lucide-react";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const COLORS = ["#3b82f6", "#60a5fa", "#cbd5e1"];
 
+// Demo fallback data for analytics when backend is not available
+const DEMO_CHART = [
+  { date: "Jan 01", emails: 80, replies: 14 },
+  { date: "Jan 02", emails: 96, replies: 16 },
+  { date: "Jan 03", emails: 72, replies: 11 },
+  { date: "Jan 04", emails: 104, replies: 18 },
+  { date: "Jan 05", emails: 91, replies: 15 },
+  { date: "Jan 06", emails: 110, replies: 19 },
+  { date: "Jan 07", emails: 95, replies: 17 },
+];
+
+const DEMO_PIE = [
+  { name: "Replied", value: 22 },
+  { name: "Opened", value: 48 },
+  { name: "No Opens", value: 30 },
+];
+
+const DEMO_CAMPAIGNS = [
+  {
+    id: "demo-acme",
+    target_url: "acme.io",
+    client_name: "Jordan Lee",
+    emails_sent: 847,
+    replies: 124,
+    open_rate: 68.4,
+    status: "active",
+  },
+  {
+    id: "demo-techflow",
+    target_url: "techflow.co",
+    client_name: "Alex Chen",
+    emails_sent: 432,
+    replies: 67,
+    open_rate: 54.2,
+    status: "active",
+  },
+  {
+    id: "demo-shopify",
+    target_url: "shopify-brand.com",
+    client_name: "Maria Garcia",
+    emails_sent: 1200,
+    replies: 198,
+    open_rate: 72.1,
+    status: "completed",
+  },
+];
+
 // ─── Simple SVG Line Chart ────────────────────────────────────────────────────
 function LineChartCustom({ data }) {
   const [hovered, setHovered] = useState(null);
@@ -109,6 +156,31 @@ function LineChartCustom({ data }) {
   );
 }
 
+// ─── Simple Bar Chart (demo friendly) ─────────────────────────────────────────
+function BarChartCustom({ data }) {
+  const bars = (data || []).slice(-7);
+  if (!bars.length) return null;
+  const maxVal = Math.max(...bars.map((d) => d.emails || 0), 1);
+
+  return (
+    <div className="flex items-end gap-2 h-52" data-testid="bar-chart">
+      {bars.map((d) => {
+        const emailH = `${((d.emails || 0) / maxVal) * 100}%`;
+        const replyH = `${((d.replies || 0) / maxVal) * 100}%`;
+        return (
+          <div key={d.date} className="flex-1 min-w-0 flex flex-col items-center gap-2">
+            <div className="w-full h-44 flex items-end gap-1">
+              <div className="flex-1 bg-blue-500/80 rounded-t-md" style={{ height: emailH }} />
+              <div className="flex-1 bg-green-500/80 rounded-t-md" style={{ height: replyH }} />
+            </div>
+            <span className="text-[10px] text-slate-400 truncate w-full text-center">{d.date}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─── CSS Donut Chart ─────────────────────────────────────────────────────────
 function DonutChart({ data }) {
   if (!data.length) return null;
@@ -175,7 +247,12 @@ export default function AnalyticsPage() {
         setPieData(pieRes.data);
         setCampaigns(campRes.data);
       })
-      .catch(console.error)
+      .catch((err) => {
+        console.error(err);
+        setChartData(DEMO_CHART);
+        setPieData(DEMO_PIE);
+        setCampaigns(DEMO_CAMPAIGNS);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -253,6 +330,27 @@ export default function AnalyticsPage() {
           ) : (
             <DonutChart data={pieData} />
           )}
+        </div>
+      </div>
+
+      {/* Bar Chart */}
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] p-6" data-testid="bar-chart-card">
+        <h2 className="font-outfit text-lg font-semibold text-slate-900 mb-1">Emails vs Replies</h2>
+        <p className="text-slate-500 text-xs mb-6">Last 7 days</p>
+        {loading ? (
+          <div className="h-52 bg-slate-50 rounded-2xl animate-pulse" />
+        ) : (
+          <BarChartCustom data={chartData} />
+        )}
+        <div className="flex items-center gap-5 mt-3">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded bg-blue-500/80" />
+            <span className="text-xs text-slate-500">Emails</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded bg-green-500/80" />
+            <span className="text-xs text-slate-500">Replies</span>
+          </div>
         </div>
       </div>
 

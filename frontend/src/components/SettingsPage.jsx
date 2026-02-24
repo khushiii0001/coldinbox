@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { User, Mail, Bell, Shield, Bot, Check } from "lucide-react";
 import { toast } from "sonner";
 
@@ -9,11 +9,51 @@ const sections = [
   { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
+const PROFILE_KEY = "ci_profile";
+
 export default function SettingsPage() {
   const [active, setActive] = useState("profile");
   const [saved, setSaved] = useState(false);
+  const [profile, setProfile] = useState({
+    name: "Demo User",
+    email: "demo@coldinbox.ai",
+    company: "Acme Agency",
+    website: "acme.io",
+    service: "",
+  });
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(PROFILE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setProfile((prev) => ({
+          ...prev,
+          name: parsed.userName || prev.name,
+          email: parsed.userEmail || prev.email,
+          company: parsed.userCompanyName || prev.company,
+          website: parsed.website || prev.website,
+          service: parsed.service || prev.service,
+        }));
+      }
+    } catch {
+      // ignore storage errors in demo
+    }
+  }, []);
 
   const handleSave = () => {
+    try {
+      const payload = {
+        userName: profile.name,
+        userEmail: profile.email,
+        userCompanyName: profile.company,
+        website: profile.website,
+        service: profile.service,
+      };
+      window.localStorage.setItem(PROFILE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors in demo
+    }
     setSaved(true);
     toast.success("Settings saved.");
     setTimeout(() => setSaved(false), 2000);
@@ -70,17 +110,19 @@ export default function SettingsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
-                  { label: "Full Name", placeholder: "Demo User", testId: "input-name" },
-                  { label: "Email Address", placeholder: "demo@coldinbox.ai", testId: "input-email" },
-                  { label: "Company", placeholder: "Acme Agency", testId: "input-company" },
-                  { label: "Website", placeholder: "acme.io", testId: "input-website" },
+                  { label: "Full Name", placeholder: "Demo User", testId: "input-name", field: "name" },
+                  { label: "Email Address", placeholder: "demo@coldinbox.ai", testId: "input-email", field: "email" },
+                  { label: "Company", placeholder: "Acme Agency", testId: "input-company", field: "company" },
+                  { label: "Website", placeholder: "acme.io", testId: "input-website", field: "website" },
+                  { label: "Your Service", placeholder: "e.g. SEO Agency, SaaS Tool", testId: "input-service", field: "service" },
                 ].map((f) => (
                   <div key={f.label}>
                     <label className="block text-sm font-medium text-slate-700 mb-1.5">{f.label}</label>
                     <input
                       type="text"
                       placeholder={f.placeholder}
-                      defaultValue={f.placeholder}
+                      value={profile[f.field]}
+                      onChange={(e) => setProfile({ ...profile, [f.field]: e.target.value })}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
                       data-testid={f.testId}
                     />

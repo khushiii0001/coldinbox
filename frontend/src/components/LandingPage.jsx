@@ -376,13 +376,13 @@ const features = [
   { icon: Bot, title: "Automated Email Sending", desc: "Connect Gmail or SMTP. Emails go out automatically." },
   { icon: BarChart2, title: "Reply & Open Tracking", desc: "Real-time visibility into every open, click, and reply." },
   { icon: RefreshCw, title: "Smart Follow-Up Sequences", desc: "AI schedules follow-ups based on prospect behavior." },
-  { icon: Target, title: "Lead Scoring AI", desc: "Prioritize hot leads automatically based on engagement signals.", span: "md:col-span-2" },
-  { icon: Globe, title: "Multi-language Support", desc: "Send emails in 30+ languages with native tone." },
+  { icon: Target, title: "Lead Scoring AI", desc: "Prioritize hot leads automatically based on engagement signals. (Coming Soon)", span: "md:col-span-2" },
+  { icon: Globe, title: "Multi-language Support", desc: "Send emails in 30+ languages with native tone. (Coming Soon)" },
   { icon: MessageSquare, title: "Tone Customization", desc: "Formal, casual, or persuasive — you choose the voice." },
-  { icon: Shield, title: "Spam Score Optimizer", desc: "AI checks deliverability before every send." },
+  { icon: Shield, title: "Spam Score Optimizer", desc: "AI checks deliverability before every send. (Coming Soon)" },
   { icon: Calendar, title: "Follow-Up Scheduler", desc: "Smart scheduling based on timezone and open history." },
   { icon: TrendingUp, title: "Campaign Analytics", desc: "A/B test results, funnel metrics, ROI dashboards." },
-  { icon: LinkIcon, title: "CRM Integration Ready", desc: "Sync with HubSpot, Salesforce, Pipedrive and more." },
+  { icon: LinkIcon, title: "CRM Integration Ready", desc: "Sync with HubSpot, Salesforce, Pipedrive and more. (Coming Soon)" },
 ];
 
 const FeaturesSection = () => (
@@ -424,15 +424,13 @@ const FeaturesSection = () => (
 // ─── Advanced Features (Dark Section) ────────────────────────────────────────
 const advancedFeatures = [
   { icon: Layers, title: "Multi-client Dashboard", desc: "Manage all clients from one unified workspace." },
-  { icon: Search, title: "Bulk Website Audit Mode", desc: "Upload a list of URLs and audit them all at once." },
   { icon: Bot, title: "AI Reply Auto-Suggestions", desc: "AI drafts the perfect reply to every inbound message." },
   { icon: Code, title: "Gmail / SMTP / API Integration", desc: "Connect any email provider seamlessly." },
   { icon: TrendingUp, title: "Domain Warm-Up System", desc: "Gradually build your sending reputation automatically." },
   { icon: GitBranch, title: "A/B Testing Emails", desc: "Test subject lines, CTAs, and body copy at scale." },
   { icon: Target, title: "Smart Personalization Tokens", desc: "Dynamic variables pulled from live website data." },
-  { icon: Users, title: "Team Collaboration", desc: "Assign campaigns, add comments, share results." },
-  { icon: Bell, title: "Webhook Support", desc: "Push events to Slack, Notion, or any custom endpoint." },
-  { icon: Star, title: "White-Label Option", desc: "Fully brandable for agencies to resell as their own." },
+  { icon: Users, title: "Team Collaboration", desc: "Assign campaigns, add comments, share results. (Coming Soon)" },
+  { icon: Bell, title: "Webhook Support", desc: "Push events to Slack, Notion, or any custom endpoint. (Coming Soon)" },
 ];
 
 const AdvancedFeaturesSection = () => (
@@ -454,7 +452,7 @@ const AdvancedFeaturesSection = () => (
         </p>
       </FadeIn>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {advancedFeatures.map((f, i) => {
           const AdvIcon = f.icon;
           return (
@@ -499,7 +497,7 @@ const plans = [
     name: "Agency",
     price: 299,
     desc: "Enterprise-grade for agencies",
-    features: ["Unlimited emails", "Unlimited workspaces", "White-label option", "Team collaboration", "API access", "Webhook support", "Dedicated account manager"],
+    features: ["Unlimited emails", "Unlimited workspaces", "Team collaboration", "API access", "Webhook support", "Dedicated account manager"],
     cta: "Contact Sales",
     popular: false,
   },
@@ -614,7 +612,7 @@ const Footer = () => (
       </div>
       <div className="border-t border-slate-100 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p className="text-slate-400 text-sm">&copy; 2025 ColdInbox AI. All rights reserved.</p>
-        <p className="text-slate-400 text-sm">Built with AI for the modern growth team.</p>
+        <p className="text-slate-400 text-sm"> AI for the modern growth team.</p>
       </div>
     </div>
   </footer>
