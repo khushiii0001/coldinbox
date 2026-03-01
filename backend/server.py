@@ -67,6 +67,30 @@ class ActivityItem(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
+class UserProfileCreate(BaseModel):
+    userName: str
+    userEmail: str
+    userCompanyName: str
+    userWebsite: Optional[str] = ""
+    service: str
+
+
+class UserProfile(UserProfileCreate):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class OutreachDispatchRequest(BaseModel):
+    userId: Optional[str] = None
+    userEmail: Optional[str] = None
+    clientName: str
+    clientEmail: str
+    website: str
+    tone: str
+    followUp: int
+
+
 # ─── Demo data helpers ────────────────────────────────────────────────────────
 
 def make_campaign(service, url, name, email, tone, status, sent, replies, open_rate, days_ago):
@@ -122,9 +146,17 @@ DEMO_ACTIVITIES = [
     make_activity("website_audited", "adtech.co", "adtech.co", "Website audit completed for adtech.co", 720),
 ]
 
+N8N_URL = "https://cold-inbox.app.n8n.cloud/webhook/ae347485-6310-4208-8f8f-d30a9e4efc0f"
+
 
 @app.on_event("startup")
 async def seed_demo_data():
+    # Create collections/indexes used as logical tables.
+    await db.user_profiles.create_index("id", unique=True)
+    await db.user_profiles.create_index("userEmail", unique=True)
+    await db.campaigns.create_index("id", unique=True)
+    await db.activities.create_index("id", unique=True)
+
     count = await db.campaigns.count_documents({})
     if count == 0:
         await db.campaigns.insert_many(DEMO_CAMPAIGNS)
@@ -240,7 +272,6 @@ Return ONLY a valid JSON object with these exact keys:
 async def proxy_webhook(payload: dict):
     """Proxy the n8n webhook call from backend to avoid CORS."""
     import httpx
-    N8N_URL = "https://cold-inbox.app.n8n.cloud/webhook/ae347485-6310-4208-8f8f-d30a9e4efc0f"
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
@@ -251,6 +282,93 @@ async def proxy_webhook(payload: dict):
         return {"status": resp.status_code, "ok": resp.status_code < 400}
     except Exception as e:
         logger.error(f"Webhook proxy error: {e}")
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@api_router.post("/users/register")
+async def register_user_profile(data: UserProfileCreate):
+    now = datetime.now(timezone.utc).isoformat()
+    await db.user_profiles.update_one(
+        {"userEmail": data.userEmail.strip().lower()},
+        {
+            "$set": {
+                "userName": data.userName.strip(),
+                "userEmail": data.userEmail.strip().lower(),
+                "userCompanyName": data.userCompanyName.strip(),
+                "userWebsite": (data.userWebsite or "").strip(),
+                "service": data.service.strip(),
+                "updated_at": now,
+            },
+            "$setOnInsert": {
+                "id": str(uuid.uuid4()),
+                "created_at": now,
+            },
+        },
+        upsert=True,
+    )
+    user = await db.user_profiles.find_one(
+        {"userEmail": data.userEmail.strip().lower()},
+        {"_id": 0},
+    )
+    return user
+
+
+@api_router.put("/users/{user_id}")
+async def update_user_profile(user_id: str, data: UserProfileCreate):
+    result = await db.user_profiles.update_one(
+        {"id": user_id},
+        {
+            "$set": {
+                "userName": data.userName.strip(),
+                "userEmail": data.userEmail.strip().lower(),
+                "userCompanyName": data.userCompanyName.strip(),
+                "userWebsite": (data.userWebsite or "").strip(),
+                "service": data.service.strip(),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            }
+        },
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User profile not found")
+    user = await db.user_profiles.find_one({"id": user_id}, {"_id": 0})
+    return user
+
+
+@api_router.post("/outreach/generate-and-send")
+async def generate_audit_and_send_email(data: OutreachDispatchRequest):
+    if data.userId:
+        user = await db.user_profiles.find_one({"id": data.userId}, {"_id": 0})
+    elif data.userEmail:
+        user = await db.user_profiles.find_one({"userEmail": data.userEmail.strip().lower()}, {"_id": 0})
+    else:
+        raise HTTPException(status_code=400, detail="userId or userEmail is required")
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User profile not found")
+
+    payload = {
+        "service": user.get("service", ""),
+        "userEmail": user.get("userEmail", ""),
+        "userName": user.get("userName", ""),
+        "userCompanyName": user.get("userCompanyName", ""),
+        "clientName": data.clientName,
+        "clientEmail": data.clientEmail,
+        "website": data.website,
+        "tone": data.tone,
+        "followUp": int(data.followUp),
+    }
+
+    import httpx
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(
+                N8N_URL,
+                json=payload,
+                headers={"Content-Type": "application/json"},
+            )
+        return {"status": resp.status_code, "ok": resp.status_code < 400}
+    except Exception as e:
+        logger.error(f"Generate-and-send webhook error: {e}")
         raise HTTPException(status_code=502, detail=str(e))
 
 

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Mail, BarChart2, Settings, ChevronRight,
   Bell, Menu, X, User, Zap, LogOut,
@@ -12,9 +12,105 @@ const navItems = [
   { icon: Settings, label: "Settings", path: "/dashboard/settings" },
 ];
 
+const DEMO_MODE_KEY = "demoMode";
+const PROFILE_KEY = "ci_profile";
+const TRIAL_USER_KEY = "trial_user";
+const ONBOARDING_COMPLETE_KEY = "onboarding_complete";
+const AVATAR_KEY = "ci_avatar";
+const AVATAR_UPDATED_EVENT = "ci-avatar-updated";
+
+function getDisplayUser() {
+  try {
+    if (typeof window === "undefined") return { name: "Demo User", email: "demo@coldinbox.ai" };
+    if (sessionStorage.getItem(DEMO_MODE_KEY) === "1") return { name: "Demo User", email: "demo@coldinbox.ai" };
+    const raw = window.localStorage.getItem(PROFILE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return { name: p.userName || "User", email: p.userEmail || "" };
+    }
+    const trial = window.localStorage.getItem(TRIAL_USER_KEY);
+    if (trial) {
+      const t = JSON.parse(trial);
+      return { name: t.name || "User", email: t.email || "" };
+    }
+  } catch (_) {}
+  return { name: "Demo User", email: "demo@coldinbox.ai" };
+}
+
 export default function DashboardLayout() {
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const profileDropdownRef = useRef(null);
   const location = useLocation();
+  const [displayUser, setDisplayUser] = useState(getDisplayUser);
+  const [avatarUrl, setAvatarUrl] = useState(() => {
+    try {
+      return typeof window !== "undefined" ? window.localStorage.getItem(AVATAR_KEY) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const refreshAvatar = () => {
+    try {
+      setAvatarUrl(window.localStorage.getItem(AVATAR_KEY));
+    } catch (_) {}
+  };
+
+  useEffect(() => {
+    refreshAvatar();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handler = () => refreshAvatar();
+    window.addEventListener(AVATAR_UPDATED_EVENT, handler);
+    return () => window.removeEventListener(AVATAR_UPDATED_EVENT, handler);
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(e.target)) {
+        setProfileDropdownOpen(false);
+      }
+    }
+    if (profileDropdownOpen) {
+      document.addEventListener("click", handleClickOutside);
+      return () => document.removeEventListener("click", handleClickOutside);
+    }
+  }, [profileDropdownOpen]);
+
+  const handleSignOut = () => {
+    try {
+      window.localStorage.removeItem(TRIAL_USER_KEY);
+      window.localStorage.removeItem(PROFILE_KEY);
+      window.localStorage.removeItem(ONBOARDING_COMPLETE_KEY);
+      window.localStorage.removeItem(AVATAR_KEY);
+      sessionStorage.removeItem(DEMO_MODE_KEY);
+    } catch (_) {}
+    setProfileDropdownOpen(false);
+    setAvatarUrl(null);
+    setDisplayUser(getDisplayUser());
+    navigate("/signup");
+  };
+
+  useEffect(() => {
+    setDisplayUser(getDisplayUser());
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const state = location.state || {};
+    if (state.demo === true) {
+      try {
+        sessionStorage.setItem(DEMO_MODE_KEY, "1");
+      } catch (_) {}
+    }
+    if (state.trial === true) {
+      try {
+        sessionStorage.removeItem(DEMO_MODE_KEY);
+      } catch (_) {}
+    }
+  }, [location.state]);
 
   const isActive = (path) =>
     path === "/dashboard"
@@ -81,21 +177,27 @@ export default function DashboardLayout() {
               <span className="font-outfit font-semibold text-slate-900 text-sm">Upgrade to Pro</span>
             </div>
             <p className="text-slate-500 text-xs mb-3 leading-relaxed">Unlock unlimited emails and advanced features.</p>
-            <button className="w-full bg-blue-600 text-white text-xs font-medium py-2 rounded-xl hover:bg-blue-700 transition-colors" data-testid="upgrade-btn">
+            <Link to="/#pricing" className="block w-full bg-blue-600 text-white text-xs font-medium py-2 rounded-xl hover:bg-blue-700 transition-colors text-center" data-testid="upgrade-btn">
               Upgrade Now
-            </button>
+            </Link>
           </div>
 
-          {/* User profile */}
+          {/* User profile - click goes to Settings > Profile */}
           <div className="flex items-center gap-3 px-2 py-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center">
-              <User className="w-4 h-4 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-slate-900 truncate">Demo User</p>
-              <p className="text-xs text-slate-400 truncate">demo@coldinbox.ai</p>
-            </div>
-            <button className="text-slate-400 hover:text-slate-600" data-testid="logout-btn">
+            <Link to="/dashboard/settings" onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 flex-1 min-w-0 rounded-xl hover:bg-slate-50 transition-colors py-1 -my-1 px-1 -mx-1" data-testid="sidebar-profile-link">
+              <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 overflow-hidden bg-gradient-to-br from-blue-500 to-blue-700">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-4 h-4 text-white" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-slate-900 truncate">{displayUser.name}</p>
+                <p className="text-xs text-slate-400 truncate">{displayUser.email}</p>
+              </div>
+            </Link>
+            <button type="button" className="text-slate-400 hover:text-slate-600 shrink-0 p-1" data-testid="logout-btn">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -119,8 +221,43 @@ export default function DashboardLayout() {
               <Bell className="w-5 h-5" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-500 rounded-full" />
             </button>
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center">
-              <User className="w-4 h-4 text-white" />
+            <div className="relative" ref={profileDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setProfileDropdownOpen((o) => !o)}
+                className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden bg-gradient-to-br from-blue-500 to-blue-700 text-white hover:opacity-90 transition-opacity shrink-0"
+                data-testid="header-profile-btn"
+                aria-expanded={profileDropdownOpen}
+                aria-haspopup="true"
+              >
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-4 h-4" />
+                )}
+              </button>
+              {profileDropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl border border-slate-100 shadow-lg py-1 z-50" data-testid="profile-dropdown">
+                  <Link
+                    to="/dashboard/settings"
+                    onClick={() => setProfileDropdownOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                    data-testid="dropdown-profile"
+                  >
+                    <User className="w-4 h-4 text-slate-400" />
+                    Profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 text-left"
+                    data-testid="dropdown-signout"
+                  >
+                    <LogOut className="w-4 h-4 text-slate-400" />
+                    Sign Out
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>

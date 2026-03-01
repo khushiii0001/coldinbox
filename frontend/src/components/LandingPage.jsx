@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Search, Mail, Bot, BarChart2, RefreshCw, Target,
@@ -72,7 +72,7 @@ const Navbar = () => {
             Dashboard
           </Link>
           <Link
-            to="/dashboard"
+            to="/signup"
             className="bg-black text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-slate-800 transition-all duration-300 hover:scale-105 active:scale-95"
             data-testid="navbar-start-btn"
           >
@@ -104,7 +104,7 @@ const Navbar = () => {
             </a>
           ))}
           <Link
-            to="/dashboard"
+            to="/signup"
             className="block bg-black text-white text-center font-medium px-5 py-3 rounded-full mt-2"
             onClick={() => setMobileOpen(false)}
           >
@@ -272,7 +272,7 @@ const HeroSection = () => (
         className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
       >
         <Link
-          to="/dashboard"
+          to="/signup"
           className="bg-black text-white font-medium px-8 py-3.5 rounded-full hover:bg-slate-800 transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-black/10 flex items-center gap-2"
           data-testid="hero-start-btn"
         >
@@ -280,6 +280,7 @@ const HeroSection = () => (
         </Link>
         <Link
           to="/dashboard"
+          state={{ demo: true }}
           className="border border-slate-200 text-slate-700 font-medium px-8 py-3.5 rounded-full hover:bg-slate-50 transition-all duration-300 flex items-center gap-2"
           data-testid="hero-demo-btn"
         >
@@ -557,7 +558,7 @@ const PricingSection = () => (
               </ul>
 
               <Link
-                to="/dashboard"
+                to={plan.cta === "Contact Sales" ? "#" : "/signup"}
                 className={`w-full text-center font-medium py-3.5 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ${
                   plan.popular
                     ? "bg-blue-600 text-white hover:bg-blue-500"
@@ -620,6 +621,13 @@ const Footer = () => (
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 export default function LandingPage() {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash === "#pricing") {
+      document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [location.hash]);
+
   return (
     <div className="min-h-screen bg-white overflow-x-hidden">
       <Navbar />

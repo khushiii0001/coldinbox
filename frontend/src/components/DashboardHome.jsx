@@ -1,14 +1,23 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import {
   Send, Search, Zap, CheckCircle2, Mail,
-  TrendingUp, MessageSquare, RefreshCw, Clock, Reply, BarChart2,
+  TrendingUp, MessageSquare, RefreshCw, Clock, Reply,
 } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const N8N_WEBHOOK = `${process.env.REACT_APP_BACKEND_URL}/api/webhook/proxy`;
 const PROFILE_KEY = "ci_profile";
+const DEMO_MODE_KEY = "demoMode";
+
+function isDemoMode() {
+  try {
+    return sessionStorage.getItem(DEMO_MODE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 const DEMO_SNAPSHOT = {
   totalEmails14d: 648,
@@ -16,6 +25,13 @@ const DEMO_SNAPSHOT = {
   avgReplyRate14d: "17.0%",
   campaignsTracked: 3,
 };
+
+const DEMO_ACTIVITY = [
+  { id: "demo-1", type: "website_audited", message: "Website audit completed for acme.io", created_at: new Date(Date.now() - 8 * 60000).toISOString() },
+  { id: "demo-2", type: "email_sent", message: "Cold email sent to Jordan Lee", created_at: new Date(Date.now() - 21 * 60000).toISOString() },
+  { id: "demo-3", type: "reply_received", message: "Reply received from Maria Garcia", created_at: new Date(Date.now() - 46 * 60000).toISOString() },
+  { id: "demo-4", type: "follow_up_scheduled", message: "Follow-up scheduled for Day 3", created_at: new Date(Date.now() - 90 * 60000).toISOString() },
+];
 // ─── Stat Card ─────────────────────────────────────────────────────────────
 const StatCard = ({ label, value, icon: Icon, color, bg, testId }) => (
   <div
@@ -62,7 +78,6 @@ export default function DashboardHome() {
     client_name: "",
     client_email: "",
     tone: "formal",
-    send_mode: "instant",
     follow_up_days: 3,
   });
   const [formState, setFormState] = useState("idle"); // idle | loading | success | error
@@ -71,13 +86,26 @@ export default function DashboardHome() {
     try {
       const raw = window.localStorage.getItem(PROFILE_KEY);
       if (raw) {
-        setProfile(JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        const normalized = {
+          userId: parsed.userId || "",
+          userName: parsed.userName || "",
+          userEmail: parsed.userEmail || "",
+          userCompanyName: parsed.userCompanyName || "",
+          userWebsite: parsed.userWebsite || parsed.website || "",
+          service: parsed.service || "",
+        };
+        setProfile(normalized);
       }
     } catch {
       setProfile(null);
     }
-    fetchStats();
-    fetchActivity();
+    if (!isDemoMode()) {
+      fetchStats();
+      fetchActivity();
+    } else {
+      setLoadingStats(false);
+    }
   }, []);
 
   const fetchStats = async () => {
@@ -102,15 +130,22 @@ export default function DashboardHome() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isDemoMode()) {
+      toast.info("Sign up for a free trial to create and save campaigns.");
+      return;
+    }
+    const userId = profile?.userId || "";
+    const userEmail = profile?.userEmail || "";
+    if (!userId && !userEmail) {
+      setFormState("error");
+      return;
+    }
     setFormState("loading");
 
     try {
-      const profileData = profile || {};
       const payload = {
-        service: profileData.service || "",
-        userEmail: profileData.userEmail || "",
-        userName: profileData.userName || "",
-        userCompanyName: profileData.userCompanyName || "",
+        userId,
+        userEmail,
         clientName: form.client_name,
         clientEmail: form.client_email,
         website: form.target_url,
@@ -118,20 +153,17 @@ export default function DashboardHome() {
         followUp: Number(form.follow_up_days),
       };
 
-      await fetch(N8N_WEBHOOK, {
+      await fetch(`${API}/outreach/generate-and-send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      // Show success regardless of n8n's response code —
-      // the workflow may be in test/inactive mode; the request was dispatched.
       setFormState("success");
 
-      // Background save to local backend for dashboard data
       axios.post(`${API}/campaigns`, {
         ...form,
-        service: payload.service,
+        service: profile?.service || "",
         follow_up_days: parseInt(form.follow_up_days),
       }).then(() => {
         fetchStats();
@@ -139,7 +171,7 @@ export default function DashboardHome() {
       }).catch(() => {});
 
     } catch (e) {
-      console.error("Webhook error:", e);
+      console.error("Outreach error:", e);
       setFormState("error");
     }
   };
@@ -151,20 +183,36 @@ export default function DashboardHome() {
       client_name: "",
       client_email: "",
       tone: "formal",
-      send_mode: "instant",
       follow_up_days: 3,
     });
   };
 
-  const statItems = stats
+  const isDemo = isDemoMode();
+  const statItems = isDemo
     ? [
-        { label: "Total Emails Sent", value: stats.total_sent.toLocaleString(), icon: Mail, color: "#3b82f6", bg: "#eff6ff", testId: "stat-emails-sent" },
-        { label: "Replies Received", value: stats.replies.toLocaleString(), icon: MessageSquare, color: "#10b981", bg: "#ecfdf5", testId: "stat-replies" },
-        { label: "Open Rate", value: `${stats.open_rate}%`, icon: TrendingUp, color: "#f59e0b", bg: "#fffbeb", testId: "stat-open-rate" },
-        { label: "Active Campaigns", value: stats.active_campaigns, icon: RefreshCw, color: "#8b5cf6", bg: "#f5f3ff", testId: "stat-active-campaigns" },
-        { label: "Leads Generated", value: stats.leads_generated.toLocaleString(), icon: Zap, color: "#ef4444", bg: "#fef2f2", testId: "stat-leads" },
+        { label: "Total Emails Sent", value: DEMO_SNAPSHOT.totalEmails14d.toLocaleString(), icon: Mail, color: "#3b82f6", bg: "#eff6ff", testId: "stat-emails-sent" },
+        { label: "Replies Received", value: DEMO_SNAPSHOT.totalReplies14d.toLocaleString(), icon: MessageSquare, color: "#10b981", bg: "#ecfdf5", testId: "stat-replies" },
+        { label: "Open Rate", value: DEMO_SNAPSHOT.avgReplyRate14d, icon: TrendingUp, color: "#f59e0b", bg: "#fffbeb", testId: "stat-open-rate" },
+        { label: "Active Campaigns", value: DEMO_SNAPSHOT.campaignsTracked, icon: RefreshCw, color: "#8b5cf6", bg: "#f5f3ff", testId: "stat-active-campaigns" },
+        { label: "Leads Generated", value: DEMO_SNAPSHOT.totalReplies14d.toLocaleString(), icon: Zap, color: "#ef4444", bg: "#fef2f2", testId: "stat-leads" },
       ]
-    : [];
+    : stats
+      ? [
+          { label: "Total Emails Sent", value: stats.total_sent.toLocaleString(), icon: Mail, color: "#3b82f6", bg: "#eff6ff", testId: "stat-emails-sent" },
+          { label: "Replies Received", value: stats.replies.toLocaleString(), icon: MessageSquare, color: "#10b981", bg: "#ecfdf5", testId: "stat-replies" },
+          { label: "Open Rate", value: `${stats.open_rate}%`, icon: TrendingUp, color: "#f59e0b", bg: "#fffbeb", testId: "stat-open-rate" },
+          { label: "Active Campaigns", value: stats.active_campaigns, icon: RefreshCw, color: "#8b5cf6", bg: "#f5f3ff", testId: "stat-active-campaigns" },
+          { label: "Leads Generated", value: stats.leads_generated.toLocaleString(), icon: Zap, color: "#ef4444", bg: "#fef2f2", testId: "stat-leads" },
+        ]
+      : [
+          { label: "Total Emails Sent", value: "0", icon: Mail, color: "#3b82f6", bg: "#eff6ff", testId: "stat-emails-sent" },
+          { label: "Replies Received", value: "0", icon: MessageSquare, color: "#10b981", bg: "#ecfdf5", testId: "stat-replies" },
+          { label: "Open Rate", value: "0%", icon: TrendingUp, color: "#f59e0b", bg: "#fffbeb", testId: "stat-open-rate" },
+          { label: "Active Campaigns", value: 0, icon: RefreshCw, color: "#8b5cf6", bg: "#f5f3ff", testId: "stat-active-campaigns" },
+          { label: "Leads Generated", value: "0", icon: Zap, color: "#ef4444", bg: "#fef2f2", testId: "stat-leads" },
+        ];
+
+  const displayedActivity = isDemo ? DEMO_ACTIVITY : activity;
 
   return (
     <div className="space-y-8" data-testid="dashboard-home">
@@ -174,16 +222,6 @@ export default function DashboardHome() {
           <h1 className="font-outfit text-3xl font-semibold text-slate-900">Dashboard</h1>
           <p className="text-slate-500 text-sm mt-1">Welcome back. Here's what's happening.</p>
         </div>
-      </div>
-
-      {/* Demo Snapshot (matches Analytics demo cards) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" data-testid="snapshot-grid">
-        {[
-          { label: "Total Emails (14d)", value: DEMO_SNAPSHOT.totalEmails14d, icon: Mail, color: "#3b82f6", bg: "#eff6ff", testId: "snapshot-total-emails-14d" },
-          { label: "Total Replies (14d)", value: DEMO_SNAPSHOT.totalReplies14d, icon: MessageSquare, color: "#10b981", bg: "#ecfdf5", testId: "snapshot-total-replies-14d" },
-          { label: "Avg Reply Rate", value: DEMO_SNAPSHOT.avgReplyRate14d, icon: TrendingUp, color: "#f59e0b", bg: "#fffbeb", testId: "snapshot-avg-reply-rate" },
-          { label: "Campaigns Tracked", value: DEMO_SNAPSHOT.campaignsTracked, icon: BarChart2, color: "#8b5cf6", bg: "#f5f3ff", testId: "snapshot-campaigns-tracked" },
-        ].map((s) => <StatCard key={s.label} {...s} />)}
       </div>
 
       {/* Stats */}
@@ -264,18 +302,6 @@ export default function DashboardHome() {
                       <option value="formal">Formal</option>
                       <option value="casual">Casual</option>
                       <option value="persuasive">Persuasive</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Send Mode</label>
-                    <select
-                      value={form.send_mode}
-                      onChange={(e) => setForm({ ...form, send_mode: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
-                      data-testid="select-send-mode"
-                    >
-                      <option value="instant">Instant</option>
-                      <option value="sequence">Sequence</option>
                     </select>
                   </div>
                 </div>
@@ -388,7 +414,7 @@ export default function DashboardHome() {
                 <h3 className="font-outfit font-semibold text-lg text-slate-900 mb-2">
                   Something went wrong.
                 </h3>
-                <p className="text-slate-500 text-sm mb-6">Please try again.</p>
+                <p className="text-slate-500 text-sm mb-6">Please check your profile in Settings and try again.</p>
                 <button
                   onClick={resetForm}
                   className="bg-black text-white font-medium px-8 py-3.5 rounded-full hover:bg-slate-800 transition-all duration-300 hover:scale-105 active:scale-95"
@@ -405,10 +431,7 @@ export default function DashboardHome() {
         <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] p-6 flex flex-col" data-testid="activity-feed">
           <h2 className="font-outfit text-lg font-semibold text-slate-900 mb-4">Activity Feed</h2>
           <div className="flex-1 space-y-3 overflow-y-auto max-h-[520px] pr-1">
-            {activity.length === 0 ? (
-              <p className="text-slate-400 text-sm text-center py-8">No activity yet.</p>
-            ) : (
-              activity.map((item) => {
+            {displayedActivity.map((item) => {
                 const meta = activityMeta[item.type] || activityMeta.email_sent;
                 return (
                   <div
@@ -428,8 +451,7 @@ export default function DashboardHome() {
                     </div>
                   </div>
                 );
-              })
-            )}
+              })}
           </div>
         </div>
       </div>

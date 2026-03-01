@@ -1,6 +1,7 @@
 import pytest
 import requests
 import os
+import uuid
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
@@ -103,3 +104,32 @@ def test_webhook_proxy():
     r = requests.post(f"{BASE_URL}/api/webhook/proxy", json={"test": "data"})
     # n8n may return 404 but backend should not 500
     assert r.status_code in [200, 404, 502]
+
+
+def test_user_register_and_generate_send():
+    suffix = uuid.uuid4().hex[:8]
+    email = f"user_{suffix}@test.com"
+
+    profile_payload = {
+        "userName": "Test User",
+        "userEmail": email,
+        "userCompanyName": "Test Co",
+        "userWebsite": "testco.com",
+        "service": "SEO Agency",
+    }
+    profile_res = requests.post(f"{BASE_URL}/api/users/register", json=profile_payload)
+    assert profile_res.status_code == 200
+    profile = profile_res.json()
+    assert "id" in profile
+    assert profile["userEmail"] == email
+
+    dispatch_payload = {
+        "userId": profile["id"],
+        "clientName": "Client A",
+        "clientEmail": "client@test.com",
+        "website": "clientsite.com",
+        "tone": "formal",
+        "followUp": 3,
+    }
+    dispatch_res = requests.post(f"{BASE_URL}/api/outreach/generate-and-send", json=dispatch_payload)
+    assert dispatch_res.status_code in [200, 502]
